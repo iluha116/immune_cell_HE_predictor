@@ -1,0 +1,22 @@
+version: 1
+description: Provisional immune signatures for the initial proof of concept.
+
+signatures:
+  t_cells:
+    category: composition
+    genes: [CD3D, CD3E, TRAC]
+  b_cells:
+    category: composition
+    genes: [MS4A1, CD79A, CD79B]
+  macrophages:
+    category: composition
+    genes: [CD68, CSF1R, C1QA]
+  cytotoxicity:
+    category: function
+    genes: [GZMB, PRF1, NKG7, GZMA]
+  exhaustion:
+    category: function
+    genes: [PDCD1, LAG3, HAVCR2, TOX, TIGIT]
+  interferon_response:
+    category: function
+    genes: [ISG15, IFIT1, MX1, STAT1]

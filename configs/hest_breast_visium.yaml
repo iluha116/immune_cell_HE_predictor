@@ -1,0 +1,44 @@
+name: hest_v1_3_human_breast_cancer_visium_wta
+
+dataset:
+  repo_id: MahmoodLab/hest
+  # Commit containing HEST_v1_3_0.csv used to define this cohort.
+  revision: 7e8d5a0b0aace41d8c8ec0f6ecea80e4ad2a61ec
+
+# group_id is a conservative grouping key, not a claimed patient identifier.
+samples:
+  - sample_id: TENX13
+    group_id: tenx_block_a
+    preservation_method: Fresh Frozen
+    notes: Human Breast Cancer Block A, section 1; grouped with TENX14.
+  - sample_id: TENX14
+    group_id: tenx_block_a
+    preservation_method: Fresh Frozen
+    notes: Human Breast Cancer Block A, section 2; grouped with TENX13.
+  - sample_id: TENX24
+    group_id: tenx_ilc_wta
+    preservation_method: Fresh Frozen
+    notes: Whole-transcriptome invasive lobular carcinoma specimen.
+  - sample_id: TENX39
+    group_id: tenx39_dcis_idc
+    preservation_method: FFPE
+    notes: DCIS and invasive carcinoma; initial proof-of-concept sample.
+  - sample_id: TENX53
+    group_id: tenx53_breast_cancer
+    preservation_method: Fresh Frozen
+    notes: Visium fresh-frozen whole-transcriptome sample.
+  - sample_id: TENX68
+    group_id: tenx68_breast_cancer
+    preservation_method: Fresh Frozen
+    notes: CytAssist probe-based whole-transcriptome sample.
+  - sample_id: NCBI776
+    group_id: ncbi776_breast_cancer
+    preservation_method: Fresh Frozen
+    notes: Visium CytAssist breast-cancer sample from an independent study.
+
+excluded_samples:
+  - sample_id: TENX23
+    reason: >-
+      Targeted 1,056-gene immunology panel paired with the whole-transcriptome
+      TENX24 specimen; excluded to avoid panel-related missing targets and a
+      technical duplicate.

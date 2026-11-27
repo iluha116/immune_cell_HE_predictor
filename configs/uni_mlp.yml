@@ -1,0 +1,33 @@
+experiment:
+  name: uni_mlp_visium_logo
+  seed: 42
+
+data:
+  manifest: configs/hest_breast_visium.yaml
+  signatures: configs/signatures.yaml
+  feature_dir: data/features
+  target_dir: data/targets
+
+model:
+  name: mlp
+  hidden_dims: [256, 128]
+  dropout: 0.2
+
+training:
+  device: auto
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  batch_size: 256
+  prediction_batch_size: 1024
+  max_epochs: 100
+  patience: 10
+  min_delta: 0.0001
+  num_workers: 0
+
+evaluation:
+  split: leave_one_group_out
+  inner_validation: rotating_held_in_group
+  bootstrap_replicates: 2000
+  confidence_level: 0.95
+  results_dir: results/uni_mlp_visium_logo
+  checkpoint_dir: checkpoints/uni_mlp_visium_logo
