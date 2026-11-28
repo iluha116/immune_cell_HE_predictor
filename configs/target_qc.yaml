@@ -1,0 +1,21 @@
+data:
+  manifest: configs/hest_breast_visium.yaml
+  signatures: configs/signatures_v2.yaml
+  hest_dir: data/hest
+  # Candidate considered for v2 but not scored because it lacks cohort-wide coverage.
+  candidate_genes: [CD8B]
+
+normalization:
+  method: library_size_log1p_mean
+  target_sum: 10000.0
+
+quality_flags:
+  low_gene_detection_fraction: 0.01
+  high_all_genes_zero_fraction: 0.50
+  strong_absolute_technical_correlation: 0.50
+
+output:
+  root: results
+
+plot:
+  dpi: 150

@@ -26,6 +26,28 @@ def test_configured_signature_set_has_stable_expected_targets() -> None:
     assert len(signatures.fingerprint) == 64
 
 
+def test_v2_signatures_append_cohort_covered_composition_proxies() -> None:
+    signatures = load_signature_set(Path("configs/signatures_v2.yaml"))
+
+    assert signatures.target_names == (
+        "t_cells",
+        "b_cells",
+        "macrophages",
+        "cytotoxicity",
+        "exhaustion",
+        "interferon_response",
+        "cd8_t_cells",
+        "nk_cells",
+        "total_immune",
+    )
+    cd8 = next(
+        signature
+        for signature in signatures.signatures
+        if signature.name == "cd8_t_cells"
+    )
+    assert cd8.genes == ("CD8A",)
+
+
 def test_signature_scores_use_library_size_normalized_log_expression() -> None:
     signatures = SignatureSet(
         version=1,

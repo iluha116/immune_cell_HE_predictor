@@ -86,6 +86,33 @@ class ExpressionSample:
 
 
 @dataclass(frozen=True)
+class ExpressionQcSample:
+    """Raw expression subset plus whole-matrix observation QC quantities."""
+
+    spot_ids: tuple[SpotIdentifier, ...]
+    gene_names: tuple[str, ...]
+    counts: FloatArray
+    library_sizes: FloatArray
+    detected_gene_counts: IntArray
+    total_gene_count: int
+
+    def __post_init__(self) -> None:
+        observation_count = len(self.spot_ids)
+        if self.counts.shape != (observation_count, len(self.gene_names)):
+            raise ValueError("QC expression shape does not match IDs and genes")
+        if self.library_sizes.shape != (observation_count,):
+            raise ValueError("QC library-size shape does not match observations")
+        if self.detected_gene_counts.shape != (observation_count,):
+            raise ValueError("Detected-gene shape does not match observations")
+        if self.total_gene_count <= 0:
+            raise ValueError("Total gene count must be positive")
+        if len(set(self.spot_ids)) != observation_count:
+            raise ValueError("QC expression contains duplicate identifiers")
+        if not self.gene_names or len(set(self.gene_names)) != len(self.gene_names):
+            raise ValueError("QC expression genes must be non-empty and unique")
+
+
+@dataclass(frozen=True)
 class TargetMetadata:
     """Configuration identity that defines prepared-target compatibility."""
 

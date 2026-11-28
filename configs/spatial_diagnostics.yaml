@@ -1,0 +1,19 @@
+inputs:
+  ridge_predictions: results/uni_ridge_visium_logo/predictions.csv
+  mlp_predictions: results/uni_mlp_visium_logo/predictions.csv
+
+data:
+  manifest: configs/hest_breast_visium.yaml
+  signatures: configs/signatures.yaml
+  hest_dir: data/hest
+
+output:
+  root: results
+
+plot:
+  dpi: 150
+  point_size: 7.0
+  point_alpha: 0.9
+  background_alpha: 0.35
+  lower_quantile: 0.01
+  upper_quantile: 0.99

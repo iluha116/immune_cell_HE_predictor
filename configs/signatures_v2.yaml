@@ -1,0 +1,35 @@
+version: 2
+description: >-
+  Provisional immune signatures plus composition proxies for cohort QC and later
+  composition-adjusted experiments. The six v1 targets retain their definitions
+  and order. CD8A is used alone because CD8B is absent from the TENX68 and
+  NCBI776 probe-based feature spaces.
+
+signatures:
+  t_cells:
+    category: composition
+    genes: [CD3D, CD3E, TRAC]
+  b_cells:
+    category: composition
+    genes: [MS4A1, CD79A, CD79B]
+  macrophages:
+    category: composition
+    genes: [CD68, CSF1R, C1QA]
+  cytotoxicity:
+    category: function
+    genes: [GZMB, PRF1, NKG7, GZMA]
+  exhaustion:
+    category: function
+    genes: [PDCD1, LAG3, HAVCR2, TOX, TIGIT]
+  interferon_response:
+    category: function
+    genes: [ISG15, IFIT1, MX1, STAT1]
+  cd8_t_cells:
+    category: composition
+    genes: [CD8A]
+  nk_cells:
+    category: composition
+    genes: [KLRD1, NCR1, GNLY]
+  total_immune:
+    category: composition
+    genes: [PTPRC]

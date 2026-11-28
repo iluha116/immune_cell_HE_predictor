@@ -4,6 +4,9 @@ Research software for testing how much local immune composition and functional
 state can be recovered from H&E morphology using pathology foundation models and
 paired spatial transcriptomics.
 
+The current implementation and measured results are summarized in the dated
+research report at `output/pdf/immune_morphology_project_summary_2026-11-28.pdf`.
+
 The initial workflow is:
 
 ```text
@@ -27,6 +30,10 @@ Implemented:
 - Disk-aware HEST cohort acquisition, validation, and patch cleanup.
 - Versioned breast-cancer Visium cohort membership and conservative group IDs.
 - Chunked raw-count validation and configuration-driven immune target preparation.
+- Dated cohort/target QC with gene coverage, sparsity, coherence, technical-depth
+  associations, and static figures.
+- A separate v2 target panel adding cohort-covered CD8, NK, and total-immune
+  proxies without replacing the original six-target artifacts.
 - Strict barcode-aligned supervised datasets with explicit alignment audits.
 - Leave-one-group-out ridge evaluation with training-fold-only scaling and
   group-level bootstrap summaries.
@@ -34,8 +41,8 @@ Implemented:
   refitting, and atomic MLP checkpoints.
 - Synthetic unit tests that do not load UNI, access the network, or require a GPU.
 
-Next: inspect held-out Ridge and MLP spatial prediction maps and failure modes,
-then introduce training-only composition adjustment.
+Next: use the target-QC evidence to choose a robust sparse-label strategy and assay
+scope before introducing training-only composition adjustment.
 
 ## Installation
 
@@ -240,6 +247,43 @@ Prepared targets retain all expression barcodes, spatial coordinates, group IDs,
 library sizes, normalization metadata, the signature fingerprint, and the pinned
 HEST revision. They are written atomically and checksummed like feature artifacts.
 
+The original six-target panel remains version 1. Version 2 appends provisional CD8,
+NK, and total-immune composition proxies and writes to a different cache:
+
+```bash
+python scripts/prepare_targets.py \
+  --signatures configs/signatures_v2.yaml \
+  --target-dir data/targets_v2 \
+  --fail-fast
+```
+
+V2 uses CD8A alone because CD8B is absent from the TENX68 and NCBI776 feature
+spaces. It does not average a different gene set per sample. These proxies are
+spot-level normalized RNA scores, not deconvolved cell fractions.
+
+## Target and cohort quality control
+
+Audit raw counts, metadata, candidate-gene coverage, and both v1 and appended v2
+targets without loading UNI or image patches:
+
+```bash
+python scripts/run_target_qc.py --date 2026-11-28
+```
+
+The command writes tables, seven summary figures, a complete run record, and a
+barcode-preserving compressed score table under
+`results/YYYY-MM-DD/target_qc/`. It quantifies per-gene detection and contribution,
+all-gene-zero fractions, within-signature correlations, target distributions,
+library size, detected genes, and target associations with technical depth.
+Threshold flags are review aids rather than biological pass/fail labels.
+
+The 2026-11-28 audit covers 26,218 expression spots. This is 127 more than the
+26,091 supervised observations because those expression barcodes lack matching
+image embeddings; model datasets continue to join strictly by `(sample_id,
+barcode)`. The audit also makes the assay mixture explicit: four fresh-frozen WTA
+slides, one FFPE slide, and two CytAssist slides. See the dated
+`INTERPRETATION.md` for measured findings and caveats.
+
 ## Grouped ridge baseline
 
 Run the configuration-driven baseline:
@@ -295,6 +339,50 @@ counts, selected epochs, validation losses, and final losses are written to
 `training_by_fold.csv`; final fold models and their fitted scalers are stored under
 `checkpoints/uni_mlp_visium_logo/`.
 
+## Spatial diagnostics
+
+Render measured, Ridge, MLP, and residual maps from the held-out prediction files:
+
+```bash
+python scripts/render_spatial_diagnostics.py --date 2026-11-28
+```
+
+The command joins Ridge and MLP outputs strictly by `(sample_id, barcode)`, verifies
+that measured values, coordinates, folds, and training means agree, and never
+refits a model. It uses local downscaled H&E thumbnails when available and does not
+download full patch data.
+
+Outputs are stored under `results/YYYY-MM-DD/spatial_diagnostics/` and include:
+
+- H&E-overlaid measured, predicted, and residual maps for every sample and target.
+- Calibration scatter plots and score/residual distributions.
+- Per-sample Pearson, Spearman, R², and RMSE heatmaps.
+- Paired MLP-minus-Ridge comparison heatmaps.
+- Calibration slopes, biases, and descriptive residual Moran's I statistics.
+- A figure manifest and checksummed run metadata.
+
+The date folder is intentionally ignored by Git as a generated research artifact.
+
+## Zero-aware held-out evaluation
+
+Decompose the existing out-of-fold predictions into detection and positive-score
+intensity without retraining either model:
+
+```bash
+python scripts/run_zero_aware_evaluation.py --date 2026-11-28
+```
+
+Detection means a measured score greater than zero, or at least one detected gene
+from the configured signature. The analysis reports AUROC, average precision and
+gain over prevalence, then calculates correlation, RMSE, and slope only among
+positive spots. Metrics are retained for every held-out biological group and
+summarized with a group bootstrap. Outputs are written to
+`results/YYYY-MM-DD/zero_aware_evaluation/`.
+
+This decomposition is diagnostic: a zero can reflect RNA capture or assay design
+as well as biological absence. It does not turn provisional signatures into direct
+cell-presence or cell-intrinsic-state labels.
+
 ## Data and experimental safeguards
 
 - Never infer correspondence from row order; join by sample ID and barcode.
@@ -306,5 +394,8 @@ counts, selected epochs, validation losses, and final losses are written to
   metadata before preparing labels.
 - Residualized spot-level exhaustion scores are not direct measurements of
   cell-intrinsic T-cell exhaustion.
+- For future Xenium work, consider ScConcept-based reference-cell matching only
+  after selecting a disease- and tissue-appropriate single-cell reference; treat
+  inferred matches as labels requiring validation, not automatic ground truth.
 - Do not commit HEST data, feature caches, checkpoints, credentials, or restricted
   foundation-model weights.

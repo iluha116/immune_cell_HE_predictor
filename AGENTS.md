@@ -38,6 +38,20 @@ impossibility.
   correlated observations, not independent biological replicates.
 - Treat composition-adjusted expression as a proxy, not a direct cell-intrinsic
   state measurement.
+- Preserve the six-target `configs/signatures.yaml` v1 panel. V2 lives in
+  `configs/signatures_v2.yaml` and writes to `data/targets_v2`; it appends CD8A,
+  NK-marker, and PTPRC proxies. CD8B is candidate-only because TENX68 and NCBI776
+  lack it.
+- Before composition adjustment, review the dated target-QC evidence for severe
+  target sparsity and assay-domain heterogeneity (fresh-frozen WTA, FFPE, and
+  CytAssist).
+- Future Xenium annotation may evaluate ScConcept reference-cell matching after a
+  suitable breast-cancer reference is selected. Treat inferred matches as
+  validation-requiring proxies rather than ground truth.
+- The final v1 zero-aware analysis separates score detection from positive-only
+  intensity ranking. It reuses out-of-fold predictions and summarizes uncertainty
+  over biological groups; it does not retrain a classifier or treat zero RNA as
+  proven biological absence.
 
 ## Development rules
 

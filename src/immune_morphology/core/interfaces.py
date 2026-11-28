@@ -7,6 +7,7 @@ from typing import Protocol
 from immune_morphology.core.entities import (
     EmbeddingBatch,
     EncoderMetadata,
+    ExpressionQcSample,
     ExpressionSample,
     FloatArray,
     ImageArray,
@@ -75,6 +76,16 @@ class ExpressionSource(Protocol):
         sample_id: str,
         gene_names: tuple[str, ...],
     ) -> ExpressionSample: ...
+
+
+class ExpressionQcSource(Protocol):
+    """Load selected raw genes and whole-matrix observation QC quantities."""
+
+    def load(
+        self,
+        sample_id: str,
+        gene_names: tuple[str, ...],
+    ) -> ExpressionQcSample: ...
 
 
 class TargetStore(Protocol):

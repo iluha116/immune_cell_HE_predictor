@@ -1,0 +1,20 @@
+inputs:
+  ridge_predictions: results/uni_ridge_visium_logo/predictions.csv
+  mlp_predictions: results/uni_mlp_visium_logo/predictions.csv
+
+data:
+  manifest: configs/hest_breast_visium.yaml
+  signatures: configs/signatures.yaml
+  hest_dir: data/hest
+
+evaluation:
+  minimum_positive_count: 30
+  bootstrap_replicates: 10000
+  confidence_level: 0.95
+  seed: 20261128
+
+output:
+  root: results
+
+plot:
+  dpi: 150

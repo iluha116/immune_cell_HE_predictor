@@ -29,6 +29,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "h5py-stubs",
+    "pandas-stubs",
     "scikit-learn-stubs",
     "scipy-stubs",
     "types-PyYAML",

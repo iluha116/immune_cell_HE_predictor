@@ -127,20 +127,16 @@ def score_signatures(
     across samples. Any later target standardization must be fit on training groups.
     """
 
-    if target_sum <= 0:
-        raise ValueError("target_sum must be positive")
-    if np.any(expression.library_sizes <= 0):
-        raise ValueError("Cannot score observations with zero library size")
-    if not np.isfinite(expression.counts).all() or np.any(expression.counts < 0):
-        raise ValueError("Expression counts must be finite and nonnegative")
-
     gene_index = {gene: index for index, gene in enumerate(expression.gene_names)}
     missing = sorted(set(signatures.gene_names) - set(gene_index))
     if missing:
         raise ValueError(f"Expression sample is missing signature genes: {missing}")
 
-    scale = target_sum / expression.library_sizes
-    normalized = np.log1p(expression.counts * scale[:, np.newaxis])
+    normalized = log1p_library_size_normalize(
+        expression.counts,
+        expression.library_sizes,
+        target_sum=target_sum,
+    )
     scores = np.empty(
         (len(expression.spot_ids), len(signatures.signatures)),
         dtype=np.float32,
@@ -149,3 +145,26 @@ def score_signatures(
         indices = [gene_index[gene] for gene in signature.genes]
         scores[:, signature_index] = normalized[:, indices].mean(axis=1)
     return scores
+
+
+def log1p_library_size_normalize(
+    counts: FloatArray,
+    library_sizes: FloatArray,
+    *,
+    target_sum: float,
+) -> FloatArray:
+    """Apply observation-local library-size normalization and ``log1p``."""
+
+    if target_sum <= 0:
+        raise ValueError("target_sum must be positive")
+    if counts.ndim != 2 or library_sizes.shape != (counts.shape[0],):
+        raise ValueError("Counts and library sizes have incompatible shapes")
+    if np.any(library_sizes <= 0) or not np.isfinite(library_sizes).all():
+        raise ValueError("Cannot normalize invalid or zero library sizes")
+    if not np.isfinite(counts).all() or np.any(counts < 0):
+        raise ValueError("Expression counts must be finite and nonnegative")
+    scale = target_sum / library_sizes
+    return np.asarray(
+        np.log1p(counts * scale[:, np.newaxis]),
+        dtype=np.float32,
+    )

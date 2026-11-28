@@ -13,6 +13,20 @@ from immune_morphology.core.entities import ExpressionSample, SpotIdentifier
 logger = logging.getLogger(__name__)
 
 
+def validate_raw_count_values(
+    values: np.ndarray[Any, Any],
+    sample_id: str,
+) -> None:
+    """Reject values that are incompatible with an integer raw-count matrix."""
+
+    if not np.isfinite(values).all():
+        raise ValueError(f"Expression contains non-finite values in {sample_id}")
+    if np.any(values < 0):
+        raise ValueError(f"Expression contains negative counts in {sample_id}")
+    if not np.equal(values, np.floor(values)).all():
+        raise ValueError(f"Expression is not integer-valued raw counts in {sample_id}")
+
+
 class HestExpressionSource:
     """Load requested genes while validating the full sparse count matrix."""
 
@@ -85,7 +99,7 @@ class HestExpressionSource:
                         dense_block[:, gene_indices],
                         dtype=np.float32,
                     )
-                self._validate_count_values(values, sample_id)
+                validate_raw_count_values(values, sample_id)
 
             if np.any(library_sizes <= 0) or not np.isfinite(library_sizes).all():
                 raise ValueError(f"Invalid or zero library sizes in {sample_id}")
@@ -147,14 +161,3 @@ class HestExpressionSource:
             )
         finally:
             adata.file.close()
-
-    @staticmethod
-    def _validate_count_values(values: np.ndarray[Any, Any], sample_id: str) -> None:
-        if not np.isfinite(values).all():
-            raise ValueError(f"Expression contains non-finite values in {sample_id}")
-        if np.any(values < 0):
-            raise ValueError(f"Expression contains negative counts in {sample_id}")
-        if not np.equal(values, np.floor(values)).all():
-            raise ValueError(
-                f"Expression is not integer-valued raw counts in {sample_id}"
-            )
